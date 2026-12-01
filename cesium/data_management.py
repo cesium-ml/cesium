@@ -85,7 +85,7 @@ def parse_headerfile(headerfile_path, files_to_include=None):
         raise ValueError("Improperly formatted header file.")
     if "filename" in header:
         header.index = [util.shorten_fname(str(f)) for f in header["filename"]]
-        header.drop("filename", axis=1, inplace=True)
+        header = header.drop("filename", axis=1)
     if files_to_include:
         short_fnames_to_include = [util.shorten_fname(str(f)) for f in files_to_include]
         try:
@@ -98,9 +98,8 @@ def parse_headerfile(headerfile_path, files_to_include=None):
                 "that the file names match the first column "
                 "of the header."
             )
-    header.rename(
+    header = header.rename(
         columns={c: "label" for c in ["label", "target", "class", "class_label"]},
-        inplace=True,
     )
     labels = (
         header.label
