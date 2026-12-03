@@ -58,7 +58,6 @@ markers = [
 build = ["cp311-*", "cp314t-*", "cp315t-*"]
 skip = ["*-musllinux_*"]
 build-verbosity = 2
-build-frontend = "build[uv]"
 test-requires = ["pytest"]
 test-command = "pytest --pyargs cesium"
 
