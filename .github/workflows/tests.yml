@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.14", "3.14t"]
+        python-version: ["3.13", "3.15", "3.14t"]
     steps:
       - name: Checkout branch being tested
         uses: actions/checkout@v5
@@ -32,7 +32,7 @@ jobs:
           python -c "import sys; print(sys.version); print('GIL enabled:', getattr(sys, '_is_gil_enabled', lambda: True)())"
 
       - name: Formatting and linting checks
-        if: github.event_name == 'pull_request' && matrix.python-version == '3.14'
+        if: github.event_name == 'pull_request' && matrix.python-version == '3.13'
         run: |
           pip install pre-commit
           pre-commit run --from-ref ${{ github.event.pull_request.base.sha }} --to-ref ${{ github.event.pull_request.head.sha }}

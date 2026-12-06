@@ -20,7 +20,7 @@ from setuptools.command.build_ext import build_ext
 
 # Free-threaded builds do not support the Limited API before Python 3.15
 LIMITED_API = not sysconfig.get_config_var("Py_GIL_DISABLED")
-LIMITED_API_VERSION = 0x030B0000  # Python 3.11
+LIMITED_API_VERSION = 0x030D0000  # Python 3.13
 
 
 def extensions():
@@ -50,6 +50,6 @@ if __name__ == "__main__":
         ext_modules=extensions(),
     )
     if LIMITED_API:
-        metadata["options"] = {"bdist_wheel": {"py_limited_api": "cp311"}}
+        metadata["options"] = {"bdist_wheel": {"py_limited_api": "cp313"}}
 
     setup(**metadata)

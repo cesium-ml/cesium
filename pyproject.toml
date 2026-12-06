@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cesium"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 description = "Library for time-series feature extraction and processing"
 authors = [
     {name = "cesium team"},
@@ -54,8 +54,8 @@ markers = [
 ]
 
 [tool.cibuildwheel]
-# One abi3 wheel covers CPython >= 3.11; free-threaded builds need their own
-build = ["cp311-*", "cp314t-*", "cp315t-*"]
+# One abi3 wheel covers CPython >= 3.13; free-threaded builds need their own
+build = ["cp313-*", "cp314t-*", "cp315t-*"]
 skip = ["*-musllinux_*"]
 build-verbosity = 2
 test-requires = ["pytest"]
@@ -71,7 +71,6 @@ test-command = "pytest --pyargs cesium --parallel-threads=4"
 
 [tool.ruff]
 line-length = 88
-target-version = "py311"
 select = [
     'F',
     'E',
