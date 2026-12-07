@@ -27,5 +27,11 @@ MSVC. On Windows, we recommend clang.
 
 ## Testing
 
-- `pip install pytest mock`
-- `make test`
+- `pip install pytest`
+- `pytest --pyargs cesium`
+
+To check thread safety, run the tests in parallel threads, preferably on a
+free-threaded Python build:
+
+- `pip install pytest-run-parallel`
+- `pytest --pyargs cesium --parallel-threads=8`

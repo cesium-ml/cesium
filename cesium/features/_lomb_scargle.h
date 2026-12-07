@@ -1,4 +1,5 @@
 #include <math.h>
+#include <stdlib.h>
 #include "_eigs.h"
 
 static inline void copy_sincos (int numt, double sinx0[], double cosx0[], double sinx[], double cosx[]) {

@@ -8,47 +8,43 @@ on:
 
 jobs:
   test:
-    name: Test cesium
+    name: Test cesium (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.15", "3.14t"]
     steps:
-      - uses: actions/setup-python@v1
-        with:
-          python-version: "3.10"
-
-      - uses: actions/cache@v2
-        with:
-          path: |
-            ~/.cache
-            ~/.local
-          key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
-
       - name: Checkout branch being tested
-        uses: actions/checkout@v2
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          submodules: true
-          clean: false
 
-      - name: Install dependencies & configure cesium
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install cesium
         run: |
           pip install --upgrade pip
-          pip install wheel setuptools_scm numpy cython requests six python-dateutil pytest pytest-cov mock coverage
-          make install
-          python setup.py build_ext -i
-          pip install -e .
-
-          which python; python --version
+          pip install -v . pytest pytest-cov pytest-run-parallel
+          python -c "import sys; print(sys.version); print('GIL enabled:', getattr(sys, '_is_gil_enabled', lambda: True)())"
 
       - name: Formatting and linting checks
-        if: github.ref != 'refs/heads/main'
+        if: github.event_name == 'pull_request' && matrix.python-version == '3.13'
         run: |
           pip install pre-commit
           pre-commit run --from-ref ${{ github.event.pull_request.base.sha }} --to-ref ${{ github.event.pull_request.head.sha }}
 
       - name: Run test suite
         run: |
-          if [[ -n $COVERAGE ]]; then
-            PYTEST_FLAGS='--cov=./'
-          fi
-          PYTHONPATH=. python -m pytest -v $PYTEST_FLAGS
+          cd /tmp
+          python -m pytest -v --pyargs cesium
+
+      - name: Run test suite in parallel threads
+        if: endsWith(matrix.python-version, 't')
+        run: |
+          cd /tmp
+          python -c "import sys, cesium.featurize; assert not sys._is_gil_enabled()"
+          python -m pytest -v --pyargs cesium --parallel-threads=4 --iterations=4

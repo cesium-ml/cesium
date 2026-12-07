@@ -228,9 +228,9 @@ def test_impute():
     npt.assert_allclose(fset.amplitude.values, imputed.amplitude.values)
     assert isinstance(imputed, pd.DataFrame)
 
-    fset = fset.copy()  # otherwise .values assignment below does not work
-    fset.amplitude.values[0] = np.inf
-    fset.amplitude.values[1] = np.nan
+    fset = fset.copy()
+    fset.loc["a", ("amplitude", 0)] = np.inf
+    fset.loc["b", ("amplitude", 0)] = np.nan
     amp_values = fset.amplitude.values[2:]
     other_values = fset.values.T.ravel()[2:]
 
@@ -299,23 +299,29 @@ def test_roundtrip_featureset(tmpdir):
 
 
 def test_ignore_exceptions():
-    import cesium.features.graphs
-
     def raise_exc(x):
         raise ValueError()
 
-    old_value = cesium.features.graphs.dask_feature_graph["mean"]
-    try:
-        cesium.features.graphs.dask_feature_graph["mean"] = (raise_exc, "t")
-        t, m, e = sample_values()
-        features_to_use = ["mean"]
-        with pytest.raises(ValueError):
-            fset = featurize.featurize_time_series(
-                t, m, e, features_to_use, scheduler=dask.get, raise_exceptions=True
-            )
-        fset = featurize.featurize_time_series(
-            t, m, e, features_to_use, scheduler=dask.get, raise_exceptions=False
+    custom_graph = {"mean": (raise_exc, "t")}
+    t, m, e = sample_values()
+    features_to_use = ["mean"]
+    with pytest.raises(ValueError):
+        featurize.featurize_time_series(
+            t,
+            m,
+            e,
+            features_to_use,
+            custom_functions=custom_graph,
+            scheduler=dask.get,
+            raise_exceptions=True,
         )
-        assert np.isnan(fset.values).all()
-    finally:
-        cesium.features.graphs.dask_feature_graph["mean"] = old_value
+    fset = featurize.featurize_time_series(
+        t,
+        m,
+        e,
+        features_to_use,
+        custom_functions=custom_graph,
+        scheduler=dask.get,
+        raise_exceptions=False,
+    )
+    assert np.isnan(fset.values).all()

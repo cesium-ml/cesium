@@ -397,20 +397,22 @@ def impute_featureset(
     """
     if not inplace:
         fset = fset.copy()
-    fset.values[np.isnan(fset.values)] = np.inf  # avoid NaN comparison warnings
-    fset.values[np.abs(fset.values) > max_value] = np.nan
+    values = fset.to_numpy(dtype=float, copy=True)
+    values[np.isnan(values)] = np.inf  # avoid NaN comparison warnings
+    values[np.abs(values) > max_value] = np.nan
     if strategy == "constant":
         if value is None:
             # If no fill-in value is provided, use a large negative value
-            value = -2.0 * np.nanmax(np.abs(fset.values))
-        fset.fillna(value, inplace=True)
+            value = -2.0 * np.nanmax(np.abs(values))
+        values[np.isnan(values)] = value
     elif strategy in ("mean", "median", "most_frequent"):
         imputer = Imputer(strategy=strategy)
-        fset.values[:] = imputer.fit_transform(fset.values)
+        values = imputer.fit_transform(values)
     else:
         raise NotImplementedError(
             "Imputation strategy '{}' not" "recognized.".format(strategy)
         )
+    fset.loc[:, :] = values
     return fset
 
 

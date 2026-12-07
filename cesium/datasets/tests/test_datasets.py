@@ -5,6 +5,7 @@ from zipfile import ZipFile
 import numpy as np
 import numpy.testing as npt
 import pandas as pd
+import pytest
 
 from cesium.datasets import andrzejak
 from cesium.datasets import asas_training
@@ -54,6 +55,7 @@ def _mock_andrzejak_url(*args):
 
 
 @urlpatch(_mock_andrzejak_url)
+@pytest.mark.thread_unsafe(reason="patches urlopen and module globals")
 def test_fetch_andrzejak(self, tmpdir):
     """Test EEG data download."""
     num_files = len(andrzejak.ZIP_FILES)
@@ -75,6 +77,7 @@ def _mock_asas_training_url(*args):
 
 
 @urlpatch(_mock_asas_training_url)
+@pytest.mark.thread_unsafe(reason="patches urlopen and module globals")
 def test_fetch_asas_training(self, tmpdir):
     """Test ASAS training data download."""
     num_files = 1
