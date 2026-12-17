@@ -10,6 +10,21 @@ from cesium.features.tests.util import (
 )
 
 
+def test_double_to_single_step():
+    """Test ratios (t[i+2] - t[i]) / (t[i+2] - t[i+1])."""
+    t = np.array([0.0, 1, 3, 6])
+    npt.assert_allclose(cf.double_to_single_step(np.diff(t)), [3 / 2, 5 / 3])
+    npt.assert_allclose(cf.double_to_single_step(np.ones(9)), np.full(8, 2.0))
+
+
+def test_double_to_single_step_regular_sampling():
+    """Regular sampling gives finite features."""
+    t = np.arange(10.0)
+    features = ["avg_double_to_single_step", "std_double_to_single_step"]
+    f = generate_features(t, t**2, np.ones(10), features)
+    npt.assert_allclose([f[k] for k in features], [2.0, 0.0])
+
+
 def test_delta_t_hist():
     """Test histogram of all time lags."""
     times, values, errors = irregular_random(500)
