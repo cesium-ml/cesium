@@ -14,9 +14,9 @@ __all__ = [
 
 
 def double_to_single_step(cads):
-    """Ratios ``(t[i+2] - t[i]) / (t[i+1] - t[i]``)."""
+    """Ratios ``(t[i+2] - t[i]) / (t[i+2] - t[i+1])``."""
     cads = np.asarray(cads)
-    return (cads[2:] + cads[:-2]) / (cads[1:-1] - cads[:-2])
+    return (cads[1:] + cads[:-1]) / cads[1:]
 
 
 def cad_prob(cads, time):
