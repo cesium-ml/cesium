@@ -38,10 +38,11 @@ To refresh the key, for example when the deploy step fails with
 of both repositories. GitHub cannot change a deploy key, so you delete the
 old key and add a new one.
 
-1. Delete the old deploy key, if there is one::
+1. Delete the old deploy key, if there is one. The first column of the list
+   is the key ID::
 
       gh repo deploy-key list -R cesium-ml/docs
-      gh repo deploy-key delete <old-key-id> -R cesium-ml/docs
+      gh repo deploy-key delete <key-id> -R cesium-ml/docs
 
 2. Make a new key, install both halves, and delete the local copies::
 
