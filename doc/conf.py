@@ -73,7 +73,7 @@ master_doc = "index"
 
 # General information about the project.
 project = "cesium"
-copyright = "2015, The cesium Team"
+copyright = "2025, The cesium Team"
 author = "The cesium Team"
 
 # The version info for the project you're documenting, acts as replacement for
