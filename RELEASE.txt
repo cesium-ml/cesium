@@ -21,3 +21,25 @@ Trial build of wheels
 ---------------------
 
 To build all `cesium` wheels, push to a `maintenance/anyname` branch.
+
+
+Documentation deploy key
+------------------------
+
+The "Build docs" workflow pushes the documentation from ``main`` to the
+``gh-pages`` branch of ``cesium-ml/docs``, which serves
+https://cesium-ml.org/docs/. It authenticates with an SSH deploy key:
+
+- The public key is a deploy key with write access on ``cesium-ml/docs``.
+- The private key is the ``CI_DEPLOY_KEY`` secret on ``cesium-ml/cesium``.
+
+If the deploy step fails with ``Permission denied (publickey)``, make a new
+key. You must be an admin of both repositories::
+
+   ssh-keygen -t ed25519 -N "" -C "cesium docs deploy" -f cesium_docs_deploy
+   gh repo deploy-key add cesium_docs_deploy.pub -R cesium-ml/docs \
+       --allow-write -t "cesium CI docs deploy"
+   gh secret set CI_DEPLOY_KEY -R cesium-ml/cesium < cesium_docs_deploy
+   rm cesium_docs_deploy cesium_docs_deploy.pub
+
+Then remove the old key from the deploy keys of ``cesium-ml/docs``.
