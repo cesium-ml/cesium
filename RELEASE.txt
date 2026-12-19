@@ -38,8 +38,12 @@ key. You must be an admin of both repositories::
 
    ssh-keygen -t ed25519 -N "" -C "cesium docs deploy" -f cesium_docs_deploy
    gh repo deploy-key add cesium_docs_deploy.pub -R cesium-ml/docs \
-       --allow-write -t "cesium CI docs deploy"
+       --allow-write -t "cesium CI docs deploy $(date +%F)"
    gh secret set CI_DEPLOY_KEY -R cesium-ml/cesium < cesium_docs_deploy
    rm cesium_docs_deploy cesium_docs_deploy.pub
 
-Then remove the old key from the deploy keys of ``cesium-ml/docs``.
+``gh secret set`` replaces the secret, but ``gh repo deploy-key add`` keeps
+the old public key. Delete the old key by its ID::
+
+   gh repo deploy-key list -R cesium-ml/docs
+   gh repo deploy-key delete <old-key-id> -R cesium-ml/docs
